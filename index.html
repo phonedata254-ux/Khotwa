@@ -796,6 +796,100 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
   const files = [];
   const videoSources = [];
   let lastResult = null;
+    const SAVED_PLANS_KEY = 'khotwa_saved_plans_v1';
+
+  function getSavedPlans() {
+    try {
+      const plans = JSON.parse(localStorage.getItem(SAVED_PLANS_KEY) || '[]');
+      return Array.isArray(plans) ? plans : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderSavedPlans() {
+    const list = $('savedPlansList');
+    const count = $('savedPlansCount');
+    if (!list || !count) return;
+
+    const plans = getSavedPlans();
+    count.textContent = plans.length + ' خطة';
+    list.replaceChildren();
+
+    if (!plans.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'لا توجد خطط محفوظة حتى الآن.';
+      list.appendChild(empty);
+      return;
+    }
+
+    plans.forEach(plan => {
+      const item = document.createElement('div');
+      item.className = 'ai-source';
+      item.style.marginBottom = '10px';
+
+      const title = document.createElement('strong');
+      title.textContent = plan.title;
+      item.appendChild(title);
+
+      const date = document.createElement('p');
+      date.textContent = plan.date;
+      item.appendChild(date);
+
+      const open = document.createElement('button');
+      open.className = 'btn soft';
+      open.textContent = 'فتح الخطة';
+      open.onclick = () => {
+        $('aiGoal').value = plan.goal;
+        lastResult = plan.result;
+        renderResult(plan.result);
+        $('aiWorkspace').scrollIntoView({ behavior: 'smooth' });
+      };
+
+      const remove = document.createElement('button');
+      remove.className = 'btn soft';
+      remove.textContent = 'حذف';
+      remove.style.marginRight = '8px';
+      remove.onclick = () => {
+        const updated = getSavedPlans().filter(p => p.id !== plan.id);
+        localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(updated));
+        renderSavedPlans();
+        setStatus('تم حذف الخطة.');
+      };
+
+      item.append(open, remove);
+      list.appendChild(item);
+    });
+  }
+
+  function saveCurrentPlan() {
+    if (!lastResult || !Array.isArray(lastResult.levels) || !lastResult.levels.length) {
+      setStatus('لا توجد خطة مكتملة لحفظها.');
+      return;
+    }
+
+    const plans = getSavedPlans();
+    const goal = $('aiGoal').value.trim();
+
+    plans.unshift({
+      id: String(Date.now()),
+      title: goal.slice(0, 70) || 'خطة جديدة',
+      goal,
+      date: new Date().toLocaleDateString('ar-EG'),
+      result: lastResult
+    });
+
+    try {
+      localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(plans));
+      renderSavedPlans();
+      setStatus('تم حفظ الخطة بنجاح. 📚');
+    } catch {
+      setStatus('تعذر حفظ الخطة. مساحة التخزين قد تكون ممتلئة.');
+    }
+  }
+
+  renderSavedPlans();
   const setStatus = (msg, busy=false) => { $('aiStatus').textContent=msg; $('aiStatus').classList.toggle('busy',busy); };
   const safe = (v) => String(v ?? '');
   async function extractFile(file) {
