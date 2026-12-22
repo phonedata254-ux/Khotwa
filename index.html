@@ -889,8 +889,8 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
     }
   }
 
-  renderSavedPlans();
   const setStatus = (msg, busy=false) => { $('aiStatus').textContent=msg; $('aiStatus').classList.toggle('busy',busy); };
+  renderSavedPlans();
   const safe = (v) => String(v ?? '');
   async function extractFile(file) {
     if (file.size > 3.5*1024*1024) throw new Error(`الملف ${file.name} أكبر من 3.5MB.`);
