@@ -74,6 +74,10 @@ module.exports = async function handler(req, res) {
       if (!match) throw new Error('Invalid JSON from model');
       result = JSON.parse(match[0]);
     }
+    if (action === 'clarify') {
+  result.status = 'plan';
+  result.questions = [];
+}
     result.model = raw.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
     return res.status(200).json(result);
   } catch (err) {
