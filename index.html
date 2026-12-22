@@ -986,7 +986,14 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
     if(Array.isArray(data.sourceReview)&&data.sourceReview.length){
       const h=document.createElement('h3');h.textContent='📚 مراجعة المصادر';out.appendChild(h);
       data.sourceReview.forEach(src=>{const d=document.createElement('div');d.className='ai-source';d.textContent=`${src.name||'مصدر'} — ${src.usedFor||''}${src.limitations?' · ملاحظة: '+src.limitations:''}`;out.appendChild(d);});
-    }
+       if (Array.isArray(data.levels) && data.levels.length) {
+      const saveButton = document.createElement('button');
+      saveButton.className = 'btn primary';
+      saveButton.textContent = '💾 احفظ الخطة';
+      saveButton.style.marginTop = '12px';
+      saveButton.onclick = saveCurrentPlan;
+      out.appendChild(saveButton);
+       } }
     if(data.status==='questions'||(data.questions||[]).length){
       const h=document.createElement('h3');h.textContent='قبل بناء الخطة، محتاج أعرف منك:';out.appendChild(h);
       (data.questions||[]).forEach((q,i)=>{const box=document.createElement('div');box.className='ai-question';const title=document.createElement('h4');title.textContent=`${i+1}. ${q.question}`;box.appendChild(title);if(q.why){const p=document.createElement('p');p.textContent=q.why;box.appendChild(p);}const inp=document.createElement('input');inp.className='ai-answer';inp.placeholder=(q.options||[]).join(' / ')||'اكتب إجابتك هنا';inp.dataset.question=q.question;box.appendChild(inp);out.appendChild(box);});
