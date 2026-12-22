@@ -983,10 +983,7 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
   function renderResult(data){
     const out=$('aiOutput'); out.replaceChildren();
     const summary=document.createElement('div');summary.className='ai-summary';summary.textContent=data.summary||'اكتمل التحليل.';out.appendChild(summary);
-    if(Array.isArray(data.sourceReview)&&data.sourceReview.length){
-      const h=document.createElement('h3');h.textContent='📚 مراجعة المصادر';out.appendChild(h);
-      data.sourceReview.forEach(src=>{const d=document.createElement('div');d.className='ai-source';d.textContent=`${src.name||'مصدر'} — ${src.usedFor||''}${src.limitations?' · ملاحظة: '+src.limitations:''}`;out.appendChild(d);});
-       if (Array.isArray(data.levels) && data.levels.length) {
+           if (Array.isArray(data.levels) && data.levels.length) {
       const saveButton = document.createElement('button');
       saveButton.className = 'btn primary';
       saveButton.textContent = '💾 احفظ الخطة';
