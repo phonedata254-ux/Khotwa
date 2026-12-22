@@ -974,7 +974,16 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
     const button=$('aiAnalyze'); button.disabled=true; $('aiBrain').disabled=true; setStatus('يحلّل المهمة والمصادر…',true);
     try {
       const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,goal,deadline:$('aiDeadline').value,dailyMinutes:Number($('aiMinutes').value),level:$('aiLevel').value,answers,sources:[...files,...videoSources]})});
-      const data=await response.json();
+      const responseText = await response.text();
+let data;
+
+try {
+  data = JSON.parse(responseText);
+} catch {
+  throw new Error(
+    `الخادم رجّع استجابة غير صالحة (${response.status}): ${responseText.slice(0, 250)}`
+  );
+}
       if(!response.ok) throw new Error(data.error||'حدث خطأ في الاتصال.');
       lastResult=data; renderResult(data); setStatus(`اكتمل التحليل · ${data.model||'نموذج مجاني'}`);
     } catch(err){setStatus(err.message||'تعذر الاتصال. تأكد من نشر المشروع وإعداد مفتاح OpenRouter.');}
