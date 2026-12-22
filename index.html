@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f7f2">
+<title>خطوة | تقدّم صغير كل يوم</title>
+<style>
+:root{
+  --bg:#f4f7f2;--surface:#fff;--ink:#20352d;--muted:#78877e;--line:#e7ede7;
+  --green:#347b59;--green-dark:#255d43;--green-soft:#e8f3eb;--gold:#f2c66d;
+  --coral:#e78e78;--shadow:0 12px 32px rgba(34,67,47,.065);--radius:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.6}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.48}
+.app{max-width:1120px;margin:0 auto;padding:22px 22px 42px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:47px;height:47px;display:grid;place-items:center;background:var(--green);color:white;border-radius:16px;font-size:25px;box-shadow:0 7px 18px #347b5930}
+.brand h1{font-size:24px;line-height:1.2;margin:0;letter-spacing:-.7px}
+.brand p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.header-stats{display:flex;gap:9px}
+.stat{min-width:86px;padding:8px 13px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:15px}
+.stat strong{display:block;font-size:19px;line-height:1.35}
+.stat span{font-size:10px;color:var(--muted)}
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:23px 26px;margin-bottom:18px;border-radius:26px;color:white;background:linear-gradient(115deg,#214d38,#3e875f);box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;left:8%;top:-125px;width:220px;height:220px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 25px #ffffff09,0 0 0 50px #ffffff06;pointer-events:none}
+.hero h2{font-size:clamp(21px,3vw,28px);margin:0 0 5px}
+.hero p{font-size:13px;color:#dfede3;margin:0}
+.hero-date{white-space:nowrap;background:#ffffff18;padding:8px 12px;border-radius:12px;color:#e6f1e9;font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(275px,.85fr);gap:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:17px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.panel h3{font-size:17px;margin:0}
+.sub{font-size:11px;color:var(--muted);margin:4px 0 0}
+.counter{white-space:nowrap;background:var(--green-soft);color:var(--green);font-size:11px;padding:5px 10px;border-radius:30px}
+.task-form{display:grid;grid-template-columns:minmax(0,1fr) 108px auto;gap:8px;margin-bottom:14px}
+input,textarea,select{width:100%;padding:11px 12px;color:var(--ink);background:#fbfcfa;border:1px solid var(--line);border-radius:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3px #347b5913}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;transition:transform .15s,background .15s;font-size:12px}
+.btn:active{transform:scale(.98)}
+.primary{background:var(--green);color:white}
+.primary:hover{background:var(--green-dark)}
+.soft{background:var(--green-soft);color:var(--green)}
+.ghost{background:#f3f6f2;color:var(--muted)}
+.warm{background:#fff0e9;color:#ad604a}
+.task-list{display:grid;gap:9px}
+.task{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:15px;background:white;animation:appear .22s ease}
+.task.completed{background:#f8faf7;opacity:.8}
+.task.completed .task-name{text-decoration:line-through;color:var(--muted)}
+.check{width:27px;height:27px;flex:0 0 27px;border:1.5px solid #bdcabe;border-radius:9px;background:#fff;color:#fff;font-weight:bold;padding:0}
+.completed .check{background:var(--green);border-color:var(--green)}
+.task-info{flex:1;min-width:0}
+.task-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.task-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.task-actions{display:flex;align-items:center;gap:5px}
+.mini{border:0;background:var(--green-soft);color:var(--green);border-radius:9px;padding:7px 9px;font-size:10px;font-weight:700;white-space:nowrap}
+.delete{border:0;background:transparent;color:#b8c3ba;padding:5px;font-size:13px}
+.empty{padding:23px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px}
+.progress-wrap{margin-top:15px}
+.progress-label{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--muted);margin-bottom:6px}
+.bar{height:8px;overflow:hidden;border-radius:20px;background:#edf1ec}
+.bar>i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#83c494,#347b59);transition:width .35s}
+.streak-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #f3e8ce;border-radius:17px;background:#fff9ed}
+.flame{font-size:29px}
+.streak-number{font-size:22px;font-weight:700;color:#9b6d20;line-height:1.2}
+.streak-caption{font-size:10px;color:#927d59}
+.streak-card .btn{margin-right:auto;padding:8px 10px;font-size:10px;white-space:nowrap}
+.note{font-size:10px;color:var(--muted);margin:9px 0 0}
+.tool-card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:15px;margin-top:9px}
+.tool-icon{width:39px;height:39px;flex:0 0 39px;border-radius:13px;display:grid;place-items:center;background:var(--green-soft);font-size:20px}
+.tool-copy{flex:1;min-width:0}
+.tool-copy b{font-size:12px}
+.tool-copy p{font-size:10px;color:var(--muted);margin:2px 0 0}
+.tool-card .btn{padding:8px 11px;font-size:10px}
+.chunk-input{min-height:95px;resize:vertical}
+.levels{display:grid;gap:10px;margin-top:13px}
+.level{padding:13px;border:1px solid var(--line);border-radius:15px;animation:appear .25s ease}
+.level-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.level-title{font-size:12px;font-weight:700}
+.duration{font-size:10px;color:var(--green);background:var(--green-soft);padding:4px 8px;border-radius:20px;white-space:nowrap}
+.level-text{font-size:11px;color:var(--muted);margin:7px 0}
+.quiz{margin-top:10px;padding:10px;background:#f7faf6;border-radius:12px}
+.quiz-title{font-size:11px;font-weight:700}
+.quiz-question{font-size:11px;margin:5px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.option{padding:7px 8px;text-align:right;font-size:10px;background:white;border:1px solid var(--line);border-radius:9px;color:var(--ink)}
+.option.selected{border-color:var(--green);background:var(--green-soft)}
+.feedback{min-height:16px;margin-top:6px;font-size:10px;color:var(--green)}
+.privacy-note{font-size:10px;color:var(--muted);margin-top:10px}
+.modal-backdrop{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:#14271edb}
+.modal-backdrop.show{display:flex}
+.modal{width:min(465px,100%);max-height:92vh;overflow:auto;background:white;border-radius:23px;padding:21px;box-shadow:0 25px 80px #0003}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.modal-head h3{font-size:17px;margin:0}
+.close{width:32px;height:32px;border:0;border-radius:10px;background:#f1f5f1;color:var(--muted);font-size:20px}
+.timer{text-align:center;padding:5px 0 8px}
+.plant{height:86px;display:grid;place-items:center;font-size:58px;transition:transform .3s}
+.ring{--progress:0%;position:relative;width:184px;height:184px;margin:4px auto 11px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--progress),#eaf0e9 0)}
+.ring:before{content:"";position:absolute;inset:9px;background:white;border-radius:50%}
+.ring-content{position:relative}
+.time{font-size:38px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.timer-caption{max-width:280px;margin:0 auto;color:var(--muted);font-size:11px}
+.timer-actions{display:flex;justify-content:center;gap:8px;margin-top:13px}
+.brain-result{display:none;margin-top:12px;padding:13px;border-radius:13px;background:var(--green-soft);font-size:12px}
+.brain-result strong{color:var(--green)}
+.toast{position:fixed;z-index:50;bottom:18px;left:50%;width:max-content;max-width:calc(100% - 30px);padding:11px 16px;border-radius:12px;background:#20352d;color:#fff;font-size:11px;box-shadow:var(--shadow);opacity:0;transform:translate(-50%,15px);pointer-events:none;transition:.22s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footer{text-align:center;color:#9aa69e;font-size:10px;padding:10px}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ .app{padding:14px 12px 30px}.layout{grid-template-columns:1fr}.hero{padding:19px;border-radius:21px}
+ .panel{padding:16px}.stat{min-width:68px;padding:7px 9px}.stat strong{font-size:17px}
+ .brand h1{font-size:21px}.brand p{font-size:10px}.hero-date{display:none}
+}
+@media(max-width:410px){
+ .header-stats{gap:5px}.stat{min-width:61px;padding:6px}.stat span{font-size:9px}
+ .task-form{grid-template-columns:minmax(0,1fr) 94px}.task-form button{grid-column:1/-1}
+ .task-actions{gap:2px}.mini{padding:7px}.options{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.ai-panel{border:1px solid #dce9dd;background:linear-gradient(145deg,#fff 0%,#f8fcf8 100%);margin-bottom:18px}
+.ai-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.ai-heading h2{font-size:20px;margin:3px 0 4px}.ai-kicker{font-size:11px;font-weight:700;color:var(--green)}.ai-chip{font-size:10px;white-space:nowrap;padding:7px 10px;border-radius:30px;background:#edf5ee;color:#39734f}
+.ai-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.ai-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.ai-side-fields{display:grid;gap:9px;align-content:start}.ai-side-fields input,.ai-side-fields select{padding:9px 11px;font-size:12px}.source-field{margin-top:13px}.source-field input{font-size:12px;background:#fff}.file-status{font-size:11px;color:var(--muted);margin-top:6px}.ai-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}.ai-status{font-size:11px;color:var(--muted)}.ai-status.busy:before{content:'◌ ';color:var(--green)}.ai-output{margin-top:16px}.ai-summary{padding:13px 15px;border-radius:14px;background:#edf5ee;font-size:13px;margin-bottom:12px}.ai-question,.ai-level{padding:14px;border:1px solid var(--line);border-radius:14px;margin-top:9px;background:#fff}.ai-question h4,.ai-level h4{margin:0 0 6px;font-size:13px}.ai-question p,.ai-level p{font-size:11px;color:var(--muted);margin:4px 0}.ai-list{padding-right:19px;margin:8px 0}.ai-list li{font-size:12px;margin:6px 0}.ai-small{font-size:10px;color:var(--muted)}.ai-followup{display:flex;gap:8px;margin-top:12px}.ai-followup input{flex:1}.ai-task{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.ai-task:last-child{border-bottom:0}.ai-task small{color:var(--muted);white-space:nowrap}.ai-output-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.ai-warning{font-size:11px;color:#8a6840;background:#fff8eb;padding:10px;border-radius:11px;margin-top:9px}.ai-source{font-size:11px;color:var(--muted);padding:8px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:720px){.ai-grid{grid-template-columns:1fr}.ai-heading{display:block}.ai-chip{display:inline-block;margin-top:9px}.ai-followup{flex-direction:column}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">↗</div>
+      <div><h1>خطوة</h1><p>تقدّم صغير، كل يوم</p></div>
+    </div>
+    <div class="header-stats">
+      <div class="stat"><strong id="xpValue">0</strong><span>نقطة XP</span></div>
+      <div class="stat"><strong id="levelValue">1</strong><span>المستوى</span></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div><h2 id="welcomeTitle">أهلًا بك 👋</h2><p>مش مطلوب تنجز كل حاجة… المطلوب تبدأ.</p></div>
+    <div class="hero-date" id="todayLabel"></div>
+  </section>
+
+  <section class="panel ai-panel" id="aiWorkspace">
+    <div class="ai-heading"><div><div class="ai-kicker">✦ مساعدك الذكي</div><h2>خلّي «خطوة AI» يفهم المهمة قبل ما يقسّمها</h2><p class="sub">اكتب هدفك، أرفق المراجع، وسيحلّلها ثم يسألك عمّا ينقصه قبل بناء الخطة.</p></div><span class="ai-chip">OpenRouter · نموذج مجاني</span></div>
+    <div class="ai-grid">
+      <div class="ai-field"><label for="aiGoal">ما الذي تريد إنجازه؟</label><textarea id="aiGoal" class="chunk-input" placeholder="مثال: أريد دراسة مقرر المحاصيل من الصفر والاستعداد للامتحان…"></textarea></div>
+      <div class="ai-side-fields">
+        <div class="ai-field"><label for="aiDeadline">الموعد النهائي (اختياري)</label><input id="aiDeadline" placeholder="مثال: 20 فبراير أو خلال 3 أسابيع"></div>
+        <div class="ai-field"><label for="aiMinutes">الوقت المتاح يوميًا</label><select id="aiMinutes"><option value="15">15 دقيقة</option><option value="30" selected>30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">ساعة</option><option value="90">ساعة ونصف</option><option value="120">ساعتان</option></select></div>
+        <div class="ai-field"><label for="aiLevel">مستواك الحالي</label><select id="aiLevel"><option>مبتدئ</option><option>لدي معرفة أساسية</option><option>متوسط</option><option>متقدم وأحتاج مراجعة</option></select></div>
+      </div>
+    </div>
+    <div class="ai-field source-field"><label for="aiFiles">المصادر والمرفقات (PDF / DOCX / TXT)</label><input id="aiFiles" type="file" multiple accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"><p class="privacy-note">تُستخرج النصوص داخل متصفحك ثم تُرسل إلى نموذج الذكاء الاصطناعي لتحليلها. لا ترفع ملفات تحتوي بيانات شخصية أو سرية. حد MVP: 8 ملفات، و3.5MB لكل ملف.</p><div id="aiFileStatus" class="file-status">لم يتم اختيار ملفات.</div></div>
+    <div class="ai-actions"><button class="btn primary" id="aiAnalyze">حلّل المهمة وابنِ خطة ✨</button><button class="btn soft" id="aiBrain">أنا متعطل — ساعدني أبدأ</button><span id="aiStatus" class="ai-status" aria-live="polite"></span></div>
+    <div id="aiOutput" class="ai-output" aria-live="polite"></div>
+  </section>
+
+  <div class="layout">
+    <main>
+      <section class="panel">
+        <div class="panel-head">
+          <div><h3>🎯 أهم 3 مهام اليوم</h3><p class="sub">اختار القليل، وامنح نفسك فرصة للإنجاز.</p></div>
+          <span class="counter" id="taskCounter">0 / 3</span>
+        </div>
+        <form class="task-form" id="taskForm">
+          <input id="taskName" maxlength="90" placeholder="ما الخطوة الصغيرة التي ستبدأ بها؟" required>
+          <select id="taskMinutes" aria-label="مدة المهمة">
+            <option value="5">5 دقائق</option><option value="10" selected>10 دقائق</option>
+            <option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="25">25 دقيقة</option>
+          </select>
+          <button class="btn primary" type="submit">＋ أضف مهمة</button>
+        </form>
+        <div class="task-list" id="taskList" aria-live="polite"></div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>إنجاز اليوم</span><b id="dailyPercent">0%</b></div>
+          <div class="bar"><i id="dailyBar"></i></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><h3>🧭 حوّل هدفك إلى مراحل</h3><p class="sub">اكتب هدفًا أو الصق جزءًا من مذاكرتك، وسنحوّله إلى خطوات.</p></div>
+        </div>
+        <textarea class="chunk-input" id="goalText" placeholder="مثال: أريد مذاكرة فصل الجهاز الهضمي… أو الصق ملخصك هنا."></textarea>
+        <button class="btn primary" id="chunkButton" style="width:100%;margin-top:9px">قسّمها لي لخطوات صغيرة ✨</button>
+        <div class="levels" id="levels"></div>
+        <div class="privacy-note">التقسيم والاختبارات في هذه النسخة تجريبية وتعمل داخل المتصفح، ولا يتم إرسال النص إلى خادم.</div>
+      </section>
+    </main>
+
+    <aside>
+      <section class="panel">
+        <div class="panel-head"><div><h3>🔥 الاستمرارية</h3><p class="sub">العودة أهم من عدم التعثر.</p></div></div>
+        <div class="streak-card">
+          <div class="flame">🔥</div>
+          <div><div class="streak-number" id="streakValue">0</div><div class="streak-caption">يوم استمرارية</div></div>
+          <button class="btn soft" id="freezeButton">🛟 تجميد اليوم</button>
+        </div>
+        <p class="note" id="freezeNote">طوق نجاة واحد كل 7 أيام. استخدمه في يوم مزدحم للحفاظ على استمراريتك.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><h3>🌱 أدوات تساعدك تبدأ</h3><p class="sub">جلسة قصيرة تكفي لتغيير إيقاع يومك.</p></div></div>
+        <div class="tool-card">
+          <div class="tool-icon">⏱️</div><div class="tool-copy"><b>جلسة تركيز</b><p>10 أو 15 أو 25 دقيقة بلا تشتيت.</p></div>
+          <button class="btn soft" id="quickTimerButton">ابدأ</button>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon">🧠</div><div class="tool-copy"><b>إسعاف سريع للتعطل</b><p>أخرج ما في رأسك وخذ خطوة واحدة.</p></div>
+          <button class="btn soft" id="brainDumpButton">افتح</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><h3>🏅 رحلتك</h3><p class="sub">كل خطوة صغيرة تُحسب.</p></div></div>
+        <div class="progress-label"><span>التقدم للمستوى التالي</span><b id="xpProgressLabel">0 / 100 XP</b></div>
+        <div class="bar"><i id="xpBar"></i></div>
+        <p class="note">أكمل مهمة لتحصل على 20 XP. جلسة التركيز الحرة المكتملة تمنحك 5 XP.</p>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">خطوة — تقدّمك لا يحتاج أن يكون مثاليًا، فقط مستمرًا.</div>
+</div>
+
+<!-- نافذة مؤقت التركيز -->
+<div class="modal-backdrop" id="timerModal" role="dialog" aria-modal="true" aria-labelledby="timerTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="timerTitle">🌿 وقتك لنفسك</h3><button class="close" data-close="timerModal" aria-label="إغلاق">×</button></div>
+    <div class="timer">
+      <div class="plant" id="plant">🌱</div>
+      <div class="ring" id="timerRing"><div class="ring-content"><div class="time" id="timerDisplay">10:00</div><div class="timer-caption" id="timerCaption">كل دقيقة تقرّبك من هدفك</div></div></div>
+      <div id="timerChoices">
+        <button class="btn soft" data-minutes="10">10 دقائق</button>
+        <button class="btn soft" data-minutes="15">15 دقيقة</button>
+        <button class="btn soft" data-minutes="25">25 دقيقة</button>
+      </div>
+      <div class="timer-actions">
+        <button class="btn primary" id="timerStart">ابدأ الآن</button>
+        <button class="btn warm" id="timerStop" style="display:none">إنهاء الجلسة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الإسعاف السريع -->
+<div class="modal-backdrop" id="brainModal" role="dialog" aria-modal="true" aria-labelledby="brainTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="brainTitle">🧠 فضفضة سريعة</h3><button class="close" data-close="brainModal" aria-label="إغلاق">×</button></div>
+    <p class="sub">اكتب كل ما يشغل بالك. مش لازم يكون مرتب أو منطقي.</p>
+    <textarea id="brainText" class="chunk-input" placeholder="أنا متعطل لأن… وعندي في دماغي…"></textarea>
+    <button class="btn primary" id="unstuckButton" style="width:100%;margin-top:10px">اعطني خطوة واحدة الآن</button>
+    <div class="brain-result" id="brainResult" aria-live="polite"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'khotwa_mvp_v1';
+  const todayKey = () => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  };
+  const dateDiff = (from, to) => Math.round((new Date(to+'T12:00:00') - new Date(from+'T12:00:00')) / 86400000);
+  const defaultState = () => ({
+    tasks:[], taskDate:todayKey(), xp:0, streak:0, lastActive:null,
+    protectedDays:[], lastFreeze:null
+  });
+  let state = defaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = {...defaultState(), ...JSON.parse(raw)};
+  } catch (error) {
+    console.warn('تعذر قراءة البيانات المحفوظة:', error);
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (error) { toast('تعذر الحفظ في المتصفح. تحقق من مساحة التخزين.'); }
+  }
+  function toast(message) {
+    $('toast').textContent = message;
+    $('toast').classList.add('show');
+    clearTimeout(toast.timeout);
+    toast.timeout = setTimeout(() => $('toast').classList.remove('show'), 2400);
+  }
+  function startOfDayMaintenance() {
+    const today = todayKey();
+    if (state.taskDate !== today) {
+      state.tasks = [];
+      state.taskDate = today;
+    }
+    state.protectedDays = Array.isArray(state.protectedDays) ? state.protectedDays : [];
+    save();
+  }
+  function canUseFreeze() {
+    if (!state.lastFreeze) return true;
+    return dateDiff(state.lastFreeze, todayKey()) >= 7;
+  }
+  function registerActiveDay() {
+    const today = todayKey();
+    if (state.lastActive === today) return;
+    if (!state.lastActive) {
+      state.streak = 1;
+    } else {
+      const gap = dateDiff(state.lastActive, today);
+      let protectedGap = gap > 1;
+      for (let offset = 1; offset < gap; offset++) {
+        const missingDay = new Date(new Date(state.lastActive+'T12:00:00').getTime() + offset*86400000);
+        const key = [missingDay.getFullYear(),String(missingDay.getMonth()+1).padStart(2,'0'),String(missingDay.getDate()).padStart(2,'0')].join('-');
+        if (!state.protectedDays.includes(key)) protectedGap = false;
+      }
+      if (gap === 1) state.streak = Math.max(1, state.streak + 1);
+      else if (gap > 1 && protectedGap) state.streak = Math.max(1, state.streak + gap);
+      else state.streak = 1;
+    }
+    state.lastActive = today;
+    save();
+  }
+
+  function render() {
+    startOfDayMaintenance();
+    $('xpValue').textContent = state.xp;
+    $('levelValue').textContent = Math.floor(state.xp / 100) + 1;
+    $('streakValue').textContent = state.streak;
+    $('taskCounter').textContent = `${state.tasks.length} / 3`;
+
+    $('taskList').replaceChildren();
+    if (!state.tasks.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'لسه مفيش مهام. ابدأ بخطوة واحدة بسيطة 🌱';
+      $('taskList').appendChild(empty);
+    }
+
+    state.tasks.forEach(task => {
+      const item = document.createElement('div');
+      item.className = 'task' + (task.done ? ' completed' : '');
+      const check = document.createElement('button');
+      check.className = 'check';
+      check.type = 'button';
+      check.textContent = task.done ? '✓' : '';
+      check.setAttribute('aria-label', task.done ? 'المهمة مكتملة' : 'إنهاء المهمة');
+      check.addEventListener('click', () => completeTask(task.id));
+
+      const info = document.createElement('div');
+      info.className = 'task-info';
+      const name = document.createElement('div');
+      name.className = 'task-name';
+      name.textContent = task.name;
+      const meta = document.createElement('div');
+      meta.className = 'task-meta';
+      meta.textContent = `${task.minutes} دقائق · ${task.done ? 'مكتملة' : 'في انتظارك'}`;
+      info.append(name, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'task-actions';
+      if (!task.done) {
+        const start = document.createElement('button');
+        start.className = 'mini';
+        start.type = 'button';
+        start.textContent = 'ابدأ الآن';
+        start.addEventListener('click', () => {
+          const timerMinutes = task.minutes <= 10 ? 10 : task.minutes <= 15 ? 15 : 25;
+          openTimer(timerMinutes, task.name, task.id);
+        });
+        actions.appendChild(start);
+      }
+      const remove = document.createElement('button');
+      remove.className = 'delete';
+      remove.type = 'button';
+      remove.textContent = '✕';
+      remove.setAttribute('aria-label','حذف المهمة');
+      remove.addEventListener('click', () => {
+        state.tasks = state.tasks.filter(t => t.id !== task.id);
+        save(); render();
+      });
+      actions.appendChild(remove);
+      item.append(check, info, actions);
+      $('taskList').appendChild(item);
+    });
+
+    const completed = state.tasks.filter(t => t.done).length;
+    const percent = state.tasks.length ? Math.round(completed/state.tasks.length*100) : 0;
+    $('dailyPercent').textContent = percent + '%';
+    $('dailyBar').style.width = percent + '%';
+
+    const xpRemainder = state.xp % 100;
+    $('xpProgressLabel').textContent = `${xpRemainder} / 100 XP`;
+    $('xpBar').style.width = xpRemainder + '%';
+
+    const frozeToday = state.protectedDays.includes(todayKey());
+    $('freezeButton').disabled = frozeToday || !canUseFreeze() || !state.lastActive;
+    $('freezeButton').textContent = frozeToday ? 'تم التجميد اليوم' : '🛟 تجميد اليوم';
+    if (frozeToday) $('freezeNote').textContent = 'تم تفعيل طوق النجاة لهذا اليوم. خذ راحتك وارجع عندما تستطيع.';
+    else if (!canUseFreeze()) $('freezeNote').textContent = 'استخدمت طوق النجاة مؤخرًا. سيتاح لك مجددًا بعد 7 أيام.';
+    else $('freezeNote').textContent = 'طوق نجاة واحد كل 7 أيام. استخدمه في يوم مزدحم للحفاظ على استمراريتك.';
+  }
+
+  function completeTask(id) {
+    const task = state.tasks.find(t => t.id === id);
+    if (!task || task.done) return;
+    task.done = true;
+    state.xp += 20;
+    registerActiveDay();
+    save(); render();
+    toast('أحسنت! +20 XP 🎉');
+  }
+
+  $('taskForm').addEventListener('submit', event => {
+    event.preventDefault();
+    startOfDayMaintenance();
+    const name = $('taskName').value.trim();
+    if (!name) return;
+    if (state.tasks.length >= 3) {
+      toast('ثلاث مهام تكفي لليوم. أنجز واحدة أولًا 💚');
+      return;
+    }
+    state.tasks.push({
+      id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random(),
+      name,
+      minutes: Number($('taskMinutes').value),
+      done:false
+    });
+    $('taskName').value = '';
+    save(); render();
+  });
+
+  $('freezeButton').addEventListener('click', () => {
+    if (!state.lastActive) {
+      toast('أكمل أول مهمة لك، وبعدها سيصبح طوق النجاة متاحًا عند الحاجة.');
+      return;
+    }
+    if (!canUseFreeze() || state.protectedDays.includes(todayKey())) return;
+    const gap = dateDiff(state.lastActive, todayKey());
+    if (gap > 1) {
+      toast('يفضل استخدام طوق النجاة في يوم التعثر نفسه، وليس بعد مرور أيام.');
+      return;
+    }
+    state.protectedDays.push(todayKey());
+    state.lastFreeze = todayKey();
+    save(); render();
+    toast('طوق النجاة اتفعل. استمراريتك بأمان 🛟');
+  });
+
+  // مؤقت التركيز
+  let selectedMinutes = 10;
+  let remainingSeconds = 600;
+  let totalSeconds = 600;
+  let timerInterval = null;
+  let timerRunning = false;
+  let activeTaskId = null;
+  let activeTaskName = 'جلسة تركيز';
+
+  function showModal(id) { $(id).classList.add('show'); }
+  function hideModal(id) { $(id).classList.remove('show'); }
+  document.querySelectorAll('[data-close]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (button.dataset.close === 'timerModal' && timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        toast('أوقفنا الجلسة بهدوء. يمكنك الرجوع إليها في أي وقت.');
+      }
+      hideModal(button.dataset.close);
+    });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', event => {
+      if (event.target === backdrop && backdrop.id !== 'timerModal') hideModal(backdrop.id);
+    });
+  });
+
+  function updateTimerDisplay() {
+    const minutes = Math.floor(remainingSeconds/60);
+    const seconds = remainingSeconds%60;
+    $('timerDisplay').textContent = `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+    const progress = Math.max(0, Math.min(100, (1 - remainingSeconds/totalSeconds)*100));
+    $('timerRing').style.setProperty('--progress', progress + '%');
+    $('plant').textContent = progress < 25 ? '🌱' : progress < 55 ? '🌿' : progress < 85 ? '🪴' : '🌳';
+  }
+  function openTimer(minutes=10, taskName='جلسة تركيز', taskId=null) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    selectedMinutes = minutes;
+    remainingSeconds = minutes*60;
+    totalSeconds = remainingSeconds;
+    activeTaskId = taskId;
+    activeTaskName = taskName;
+    $('timerCaption').textContent = taskName;
+    $('timerChoices').style.display = 'block';
+    $('timerStart').disabled = false;
+    $('timerStart').textContent = 'ابدأ الآن';
+    $('timerStop').style.display = 'none';
+    updateTimerDisplay();
+    showModal('timerModal');
+  }
+  document.querySelectorAll('[data-minutes]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (timerRunning) return;
+      selectedMinutes = Number(button.dataset.minutes);
+      remainingSeconds = selectedMinutes*60;
+      totalSeconds = remainingSeconds;
+      updateTimerDisplay();
+    });
+  });
+  $('quickTimerButton').addEventListener('click', () => openTimer(10, 'جلسة تركيز حرة'));
+  $('timerStart').addEventListener('click', () => {
+    if (timerRunning) return;
+    if (remainingSeconds <= 0) {
+      remainingSeconds = selectedMinutes*60;
+      totalSeconds = remainingSeconds;
+    }
+    timerRunning = true;
+    $('timerChoices').style.display = 'none';
+    $('timerStop').style.display = 'inline-block';
+    $('timerStart').disabled = true;
+    $('timerStart').textContent = 'الجلسة تعمل…';
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateTimerDisplay();
+      if (remainingSeconds <= 0) finishTimer();
+    }, 1000);
+  });
+  function finishTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    if (activeTaskId) {
+      const task = state.tasks.find(t => t.id === activeTaskId);
+      if (task && !task.done) {
+        task.done = true;
+        state.xp += 20;
+        $('timerCaption').textContent = 'أكملت المهمة! تستحق هذه اللحظة 👏';
+        toast('مهمة مكتملة! +20 XP 🎉');
+      } else {
+        state.xp += 5;
+        $('timerCaption').textContent = 'أكملت جلستك. خطوة جميلة للأمام!';
+        toast('أكملت الجلسة! +5 XP 🌳');
+      }
+    } else {
+      state.xp += 5;
+      $('timerCaption').textContent = 'أكملت جلستك. خطوة جميلة للأمام!';
+      toast('أكملت الجلسة! +5 XP 🌳');
+    }
+    registerActiveDay();
+    save(); render();
+    $('timerStop').style.display = 'none';
+    $('timerStart').disabled = false;
+    $('timerStart').textContent = 'جلسة أخرى';
+    $('timerChoices').style.display = 'block';
+    activeTaskId = null;
+  }
+  $('timerStop').addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    $('timerCaption').textContent = 'ولا يهمك. التوقف مش فشل؛ تقدر ترجع وقت ما تحب.';
+    $('timerStart').disabled = false;
+    $('timerStart').textContent = 'ابدأ من جديد';
+    $('timerStop').style.display = 'none';
+    $('timerChoices').style.display = 'block';
+    toast('أحسنت إنك حاولت. خذ نفسًا وابدأ وقت ما تحب.');
+  });
+  $('timerModal').addEventListener('click', event => {
+    if (event.target === $('timerModal') && timerRunning) {
+      toast('أنهِ الجلسة من الزر المخصص حتى لا تفقد متابعة المؤقت.');
+    }
+  });
+
+  // تقسيم محلي إلى مراحل مع اختبار استرجاع بسيط بعد كل مرحلة.
+  function splitIntoChunks(text) {
+    const normalized = text.replace(/\r/g,'\n').trim();
+    const sentenceParts = normalized
+      .split(/\n+|(?<=[.!؟?؛])\s+/)
+      .map(part => part.trim())
+      .filter(part => part.length > 0);
+    if (sentenceParts.length > 1) {
+      const chunks = [];
+      for (let index=0; index<sentenceParts.length; index+=2) {
+        chunks.push(sentenceParts.slice(index,index+2).join(' '));
+      }
+      return chunks.slice(0,6);
+    }
+    const words = normalized.split(/\s+/);
+    if (words.length > 38) {
+      const size = Math.ceil(words.length/4);
+      const result = [];
+      for (let index=0; index<words.length; index+=size) result.push(words.slice(index,index+size).join(' '));
+      return result.slice(0,6);
+    }
+    return [normalized];
+  }
+  function createLevel(title, description, duration, sourceText, number) {
+    const card = document.createElement('article');
+    card.className = 'level';
+
+    const top = document.createElement('div');
+    top.className = 'level-top';
+    const heading = document.createElement('span');
+    heading.className = 'level-title';
+    heading.textContent = `المستوى ${number} · ${title}`;
+    const durationTag = document.createElement('span');
+    durationTag.className = 'duration';
+    durationTag.textContent = `${duration} دقائق`;
+    top.append(heading,durationTag);
+
+    const text = document.createElement('p');
+    text.className = 'level-text';
+    text.textContent = description;
+
+    const start = document.createElement('button');
+    start.className = 'mini';
+    start.type = 'button';
+    start.textContent = 'ابدأ هذه المرحلة';
+    start.addEventListener('click', () => openTimer(duration <= 10 ? 10 : 15, title));
+
+    const quiz = document.createElement('div');
+    quiz.className = 'quiz';
+    const quizTitle = document.createElement('div');
+    quizTitle.className = 'quiz-title';
+    quizTitle.textContent = 'اختبار تثبيت سريع';
+    const question = document.createElement('p');
+    question.className = 'quiz-question';
+    question.textContent = sourceText
+      ? 'بعد قراءة هذا الجزء، ما أفضل طريقة للتأكد أنك فهمته؟'
+      : 'ما التصرف الأفضل بعد تنفيذ هذه الخطوة؟';
+
+    const choices = document.createElement('div');
+    choices.className = 'options';
+    const answers = [
+      {text:'أشرح الفكرة بكلماتي دون النظر للنص', correct:true},
+      {text:'أعيد القراءة دون توقف', correct:false},
+      {text:'أنتقل للخطوة التالية فورًا', correct:false},
+      {text:'أحاول حفظ كل كلمة حرفيًا', correct:false}
+    ];
+    const feedback = document.createElement('div');
+    feedback.className = 'feedback';
+    answers.forEach(answer => {
+      const option = document.createElement('button');
+      option.className = 'option';
+      option.type = 'button';
+      option.textContent = answer.text;
+      option.addEventListener('click', () => {
+        choices.querySelectorAll('button').forEach(button => button.classList.remove('selected'));
+        option.classList.add('selected');
+        feedback.textContent = answer.correct
+          ? 'إجابة صحيحة! الاسترجاع من الذاكرة يثبت الفهم. ✓'
+          : 'جرّب مرة أخرى: اختبر ذاكرتك بشرح الفكرة بأسلوبك.';
+        feedback.style.color = answer.correct ? 'var(--green)' : '#b66b50';
+      });
+      choices.appendChild(option);
+    });
+    quiz.append(quizTitle,question,choices,feedback);
+    card.append(top,text,start,quiz);
+    return card;
+  }
+
+  $('chunkButton').addEventListener('click', () => {
+    const raw = $('goalText').value.trim();
+    if (!raw) { toast('اكتب هدفك أو الصق جزءًا من مذاكرتك أولًا.'); return; }
+    const levels = $('levels');
+    levels.replaceChildren();
+
+    const parts = splitIntoChunks(raw);
+    if (parts.length === 1 && raw.split(/\s+/).length < 12) {
+      const actions = [
+        ['حدد النتيجة','اكتب في سطر واحد ما الذي تريد إنجازه بالضبط.',5],
+        ['جهّز البداية','افتح الملف أو جهّز الأدوات المطلوبة، وحدد أول جزء فقط.',5],
+        ['نفّذ جزءًا صغيرًا',`ابدأ بتنفيذ جزء واحد من: ${raw}`,10],
+        ['راجع ما أنجزته','اكتب ما انتهيت منه، وما الخطوة التالية التي ستبدأ بها.',5]
+      ];
+      actions.forEach((a,i) => levels.appendChild(createLevel(a[0],a[1],a[2],false,i+1)));
+    } else {
+      parts.forEach((part,i) => {
+        const duration = Math.max(5,Math.min(15,Math.ceil(part.split(/\s+/).length/22)*5));
+        const description = `اقرأ هذا الجزء بتركيز، ثم استخرج فكرته الأساسية في جملة واحدة:\n${part}`;
+        levels.appendChild(createLevel('اقرأ وافهم الجزء',description,duration,true,i+1));
+      });
+      const finalLevel = createLevel('استرجع ما تعلمته','أغلق النص، واكتب 3 نقاط تتذكرها، ثم راجع ما نسيته.',10,true,parts.length+1);
+      levels.appendChild(finalLevel);
+    }
+    levels.scrollIntoView({behavior:'smooth',block:'start'});
+    toast('تم تجهيز خريطة خطواتك محليًا 🌱');
+  });
+
+  // إسعاف التعطل: اقتراح واحد قابل للتنفيذ في خمس دقائق.
+  const fiveMinuteSteps = [
+    'افتح الملف أو الصفحة المطلوبة فقط، واتركها أمامك لمدة خمس دقائق.',
+    'اكتب عنوان المهمة وأول سطر تريد العمل عليه.',
+    'رتّب مساحة العمل وأبعد شيئًا واحدًا يشتت انتباهك.',
+    'اقرأ فقرة واحدة، ثم اكتب فكرتها في جملة.',
+    'اجمع الأدوات التي تحتاجها، وابدأ بأول حركة عملية.',
+    'اضبط مؤقت خمس دقائق وابدأ دون محاولة الوصول للكمال.',
+    'قسّم المهمة إلى فعل صغير جدًا، ونفّذ أول فعل الآن.',
+    'اكتب سؤالًا واحدًا تريد أن تجد إجابته أثناء العمل.'
+  ];
+  $('brainDumpButton').addEventListener('click', () => {
+    $('brainResult').style.display = 'none';
+    showModal('brainModal');
+  });
+  $('unstuckButton').addEventListener('click', () => {
+    const randomStep = fiveMinuteSteps[Math.floor(Math.random()*fiveMinuteSteps.length)];
+    $('brainResult').replaceChildren();
+    const strong = document.createElement('strong');
+    strong.textContent = 'خطوتك الواحدة الآن · 5 دقائق';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = randomStep;
+    paragraph.style.margin = '6px 0 0';
+    $('brainResult').append(strong,paragraph);
+    $('brainResult').style.display = 'block';
+  });
+
+  // واجهة داخلية آمنة تسمح لمساعد الذكاء الاصطناعي بإضافة مهام بعد موافقة المستخدم.
+  window.khotwaAddTasks = (items) => {
+    startOfDayMaintenance();
+    const remaining = Math.max(0, 3 - state.tasks.length);
+    const accepted = (Array.isArray(items) ? items : []).slice(0, remaining);
+    accepted.forEach(item => {
+      const minutes = Math.max(5, Math.min(25, Number(item.minutes) || 10));
+      const allowed = [5,10,15,20,25].reduce((a,b) => Math.abs(b-minutes) < Math.abs(a-minutes) ? b : a, 5);
+      const name = String(item.title || item.name || '').trim().slice(0,90);
+      if (name) state.tasks.push({ id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())+Math.random(), name, minutes: allowed, done:false });
+    });
+    save(); render();
+    return accepted.length;
+  };
+
+  // إعداد اليوم والواجهة.
+  const dateFormatter = new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('todayLabel').textContent = dateFormatter.format(new Date());
+  $('welcomeTitle').textContent = 'أهلًا بك 👋';
+  startOfDayMaintenance();
+  render();
+
+  // تحديث التاريخ والمهام عند ترك الصفحة مفتوحة حتى منتصف الليل.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      const oldDate = state.taskDate;
+      startOfDayMaintenance();
+      if (oldDate !== state.taskDate) {
+        $('todayLabel').textContent = dateFormatter.format(new Date());
+        render();
+      }
+    }
+  });
+})();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" referrerpolicy="no-referrer"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const files = [];
+  let lastResult = null;
+  const setStatus = (msg, busy=false) => { $('aiStatus').textContent=msg; $('aiStatus').classList.toggle('busy',busy); };
+  const safe = (v) => String(v ?? '');
+  async function extractFile(file) {
+    if (file.size > 3.5*1024*1024) throw new Error(`الملف ${file.name} أكبر من 3.5MB.`);
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext === 'txt') return await file.text();
+    if (ext === 'docx') {
+      if (!window.mammoth) throw new Error('تعذر تحميل قارئ Word. تحقق من اتصال الإنترنت.');
+      const result = await mammoth.extractRawText({arrayBuffer: await file.arrayBuffer()});
+      return result.value;
+    }
+    if (ext === 'pdf') {
+      if (!window.pdfjsLib) throw new Error('تعذر تحميل قارئ PDF. تحقق من اتصال الإنترنت.');
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+      let text='';
+      for(let n=1;n<=Math.min(pdf.numPages,80);n++){
+        const page=await pdf.getPage(n); const content=await page.getTextContent();
+        text += `\n[صفحة ${n}] ` + content.items.map(x=>x.str).join(' ') + '\n';
+        if(text.length>18000) break;
+      }
+      return text;
+    }
+    throw new Error(`نوع الملف غير مدعوم: ${file.name}`);
+  }
+  $('aiFiles').addEventListener('change', async e => {
+    files.length=0; const chosen=Array.from(e.target.files||[]);
+    if(chosen.length>8){ setStatus('يمكن اختيار 8 ملفات كحد أقصى.'); e.target.value=''; return; }
+    $('aiFileStatus').textContent='جارٍ قراءة الملفات داخل المتصفح…';
+    try {
+      for(const file of chosen){
+        const text=await extractFile(file);
+        if(!text.trim()) throw new Error(`لم أستطع استخراج نص من ${file.name}. قد يكون PDF ممسوحًا ضوئيًا كصور.`);
+        files.push({name:file.name,text:text.slice(0,18000)});
+      }
+      $('aiFileStatus').textContent=files.length?files.map(f=>`${f.name} (${f.text.length.toLocaleString('ar-EG')} حرف)`).join(' · '):'لم يتم اختيار ملفات.';
+      setStatus(files.length?'تم تجهيز المصادر للتحليل.':'');
+    } catch(err){ files.length=0; $('aiFileStatus').textContent='تعذر قراءة أحد الملفات.'; setStatus(err.message); }
+  });
+  async function runAI(action='analyze', answers=[]) {
+    const goal=$('aiGoal').value.trim();
+    if(goal.length<3){setStatus('اكتب المهمة أو الهدف أولًا.');$('aiGoal').focus();return;}
+    const button=$('aiAnalyze'); button.disabled=true; $('aiBrain').disabled=true; setStatus('يحلّل المهمة والمصادر…',true);
+    try {
+      const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,goal,deadline:$('aiDeadline').value,dailyMinutes:Number($('aiMinutes').value),level:$('aiLevel').value,answers,sources:files})});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error||'حدث خطأ في الاتصال.');
+      lastResult=data; renderResult(data); setStatus(`اكتمل التحليل · ${data.model||'نموذج مجاني'}`);
+    } catch(err){setStatus(err.message||'تعذر الاتصال. تأكد من نشر المشروع وإعداد مفتاح OpenRouter.');}
+    finally{button.disabled=false;$('aiBrain').disabled=false;}
+  }
+  function renderResult(data){
+    const out=$('aiOutput'); out.replaceChildren();
+    const summary=document.createElement('div');summary.className='ai-summary';summary.textContent=data.summary||'اكتمل التحليل.';out.appendChild(summary);
+    if(Array.isArray(data.sourceReview)&&data.sourceReview.length){
+      const h=document.createElement('h3');h.textContent='📚 مراجعة المصادر';out.appendChild(h);
+      data.sourceReview.forEach(src=>{const d=document.createElement('div');d.className='ai-source';d.textContent=`${src.name||'مصدر'} — ${src.usedFor||''}${src.limitations?' · ملاحظة: '+src.limitations:''}`;out.appendChild(d);});
+    }
+    if(data.status==='questions'||(data.questions||[]).length){
+      const h=document.createElement('h3');h.textContent='قبل بناء الخطة، محتاج أعرف منك:';out.appendChild(h);
+      (data.questions||[]).forEach((q,i)=>{const box=document.createElement('div');box.className='ai-question';const title=document.createElement('h4');title.textContent=`${i+1}. ${q.question}`;box.appendChild(title);if(q.why){const p=document.createElement('p');p.textContent=q.why;box.appendChild(p);}const inp=document.createElement('input');inp.className='ai-answer';inp.placeholder=(q.options||[]).join(' / ')||'اكتب إجابتك هنا';inp.dataset.question=q.question;box.appendChild(inp);out.appendChild(box);});
+      const btn=document.createElement('button');btn.className='btn primary';btn.textContent='إرسال الإجابات وبناء الخطة';btn.style.marginTop='12px';btn.onclick=()=>{const answers=Array.from(out.querySelectorAll('.ai-answer')).map(x=>({question:x.dataset.question,answer:x.value.trim()}));if(answers.some(x=>!x.answer)){setStatus('جاوب على الأسئلة الظاهرة أولًا.');return;}runAI('clarify',answers);};out.appendChild(btn);
+    }
+    if(Array.isArray(data.levels)&&data.levels.length){const h=document.createElement('h3');h.textContent='🗺️ خريطة التعلّم / التنفيذ';out.appendChild(h);data.levels.forEach((level,i)=>{const box=document.createElement('div');box.className='ai-level';const title=document.createElement('h4');title.textContent=`المرحلة ${i+1}: ${level.title}`;box.appendChild(title);const p=document.createElement('p');p.textContent=level.objective||'';box.appendChild(p);const ul=document.createElement('ul');ul.className='ai-list';(level.steps||[]).forEach(step=>{const li=document.createElement('li');li.textContent=`${step.title} — ${step.minutes||10} دقائق. ${step.description||''}${step.source?' (المصدر: '+step.source+')':''}`;ul.appendChild(li);});box.appendChild(ul);if(level.checkQuestion){const quiz=document.createElement('p');quiz.textContent='سؤال مراجعة: '+level.checkQuestion+' '+(level.choices||[]).join(' / ');box.appendChild(quiz);}out.appendChild(box);});}
+    if(Array.isArray(data.todayTasks)&&data.todayTasks.length){const h=document.createElement('h3');h.textContent='🎯 اقتراح مهام اليوم';out.appendChild(h);const wrap=document.createElement('div');data.todayTasks.slice(0,3).forEach(t=>{const row=document.createElement('div');row.className='ai-task';const name=document.createElement('span');name.textContent=t.title;const meta=document.createElement('small');meta.textContent=`${t.minutes||10} دقائق`;row.append(name,meta);wrap.appendChild(row);});out.appendChild(wrap);}
+    if(data.nextStep){const box=document.createElement('div');box.className='ai-summary';box.textContent=`🌱 ابدأ الآن: ${data.nextStep.title} — ${data.nextStep.minutes||5} دقائق. ${data.nextStep.instruction||''}`;out.appendChild(box);}
+    if(Array.isArray(data.warnings))data.warnings.forEach(w=>{const d=document.createElement('div');d.className='ai-warning';d.textContent=w;out.appendChild(d);});
+    if(Array.isArray(data.todayTasks)&&data.todayTasks.length){const actions=document.createElement('div');actions.className='ai-output-actions';const add=document.createElement('button');add.className='btn primary';add.textContent='أضف مهام اليوم إلى قائمتي';add.onclick=()=>{if(typeof window.khotwaAddTasks!=='function'){setStatus('تعذر ربط المهام بالقائمة.');return;}const n=window.khotwaAddTasks(data.todayTasks);setStatus(n?`تمت إضافة ${n} مهمة إلى قائمة اليوم.`:'قائمة اليوم ممتلئة؛ احذف مهمة أو أكملها أولًا.');};actions.appendChild(add);out.appendChild(actions);}
+  }
+  $('aiAnalyze').addEventListener('click',()=>runAI('analyze'));
+  $('aiBrain').addEventListener('click',()=>{const val=$('aiGoal').value.trim();if(!val){setStatus('اكتب ما الذي يعطّلك أو ما يدور في ذهنك.');return;}runAI('brainDump');});
+})();
+</script>
+
+</body>
+</html>
