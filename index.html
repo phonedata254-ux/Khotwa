@@ -160,6 +160,28 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
     </div>
     <div class="ai-field source-field"><label for="aiFiles">المصادر والمرفقات (PDF / DOCX / TXT)</label><input id="aiFiles" type="file" multiple accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"><p class="privacy-note">تُستخرج النصوص داخل متصفحك ثم تُرسل إلى نموذج الذكاء الاصطناعي لتحليلها. لا ترفع ملفات تحتوي بيانات شخصية أو سرية. حد MVP: 8 ملفات، و3.5MB لكل ملف.</p><div id="aiFileStatus" class="file-status">لم يتم اختيار ملفات.</div></div>
     <div class="ai-actions"><button class="btn primary" id="aiAnalyze">حلّل المهمة وابنِ خطة ✨</button><button class="btn soft" id="aiBrain">أنا متعطل — ساعدني أبدأ</button><span id="aiStatus" class="ai-status" aria-live="polite"></span></div>
+    <div class="ai-field source-field">
+  <label for="aiVideoUrl">إضافة رابط فيديو تعليمي</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="aiVideoUrl" type="url"
+      placeholder="ضع رابط الفيديو هنا"
+      style="flex:1;min-width:220px">
+    <button class="btn soft" type="button" id="aiAddVideo">
+      إضافة الفيديو
+    </button>
+  </div>
+  <textarea id="aiVideoTranscript" rows="3"
+    placeholder="اختياري: الصق نص ترجمة الفيديو هنا"
+    style="margin-top:8px;width:100%">
+  </textarea>
+  <p class="privacy-note">
+    أضف رابط الفيديو، ويمكنك إرفاق نص الترجمة لتحليل محتواه.
+    الرابط وحده لا يكفي لمعرفة محتوى الفيديو.
+  </p>
+  <div id="aiVideoStatus" class="file-status">
+    لم تتم إضافة فيديوهات.
+  </div>
+    </div>
     <div id="aiOutput" class="ai-output" aria-live="polite"></div>
   </section>
 
@@ -760,6 +782,7 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
 (() => {
   const $ = id => document.getElementById(id);
   const files = [];
+  const videoSources = [];
   let lastResult = null;
   const setStatus = (msg, busy=false) => { $('aiStatus').textContent=msg; $('aiStatus').classList.toggle('busy',busy); };
   const safe = (v) => String(v ?? '');
@@ -800,6 +823,45 @@ input:focus,textarea:focus,select:focus{border-color:#91b99c;box-shadow:0 0 0 3p
       setStatus(files.length?'تم تجهيز المصادر للتحليل.':'');
     } catch(err){ files.length=0; $('aiFileStatus').textContent='تعذر قراءة أحد الملفات.'; setStatus(err.message); }
   });
+  $('aiAddVideo').addEventListener('click', () => {
+  const url = $('aiVideoUrl').value.trim();
+  const transcript = $('aiVideoTranscript').value.trim();
+
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    setStatus('أدخل رابط فيديو صحيحًا.');
+    return;
+  }
+
+  if (!['https:', 'http:'].includes(parsed.protocol)) {
+    setStatus('الرابط غير صالح.');
+    return;
+  }
+
+  if (files.length + videoSources.length >= 8) {
+    setStatus('الحد الأقصى 8 مصادر.');
+    return;
+  }
+
+  videoSources.push({
+    name: 'فيديو: ' + parsed.hostname,
+    text: transcript
+      ? 'رابط الفيديو: ' + parsed.href +
+        '\nنص الترجمة:\n' + transcript.slice(0, 18000)
+      : 'رابط الفيديو: ' + parsed.href +
+        '\nلم يتوفر نص الترجمة. لا تفترض محتوى الفيديو.'
+  });
+
+  $('aiVideoStatus').textContent =
+    'تمت إضافة ' + videoSources.length + ' فيديو بنجاح.';
+
+  $('aiVideoUrl').value = '';
+  $('aiVideoTranscript').value = '';
+
+  setStatus('تمت إضافة الفيديو إلى المصادر.');
+});
   async function runAI(action='analyze', answers=[]) {
     const goal=$('aiGoal').value.trim();
     if(goal.length<3){setStatus('اكتب المهمة أو الهدف أولًا.');$('aiGoal').focus();return;}
